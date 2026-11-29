@@ -811,47 +811,7 @@
       });
     });
 
-    // Envio de confirmação de presença (Sim / Não)
-    const URL_SCRIPT_RSVP = "https://script.google.com/macros/s/AKfycbzF3tU4YMr6SnT4HRqFdExdZJ-KZB7TA-RxEMjftBFzGAiejyHDkuWWKfZ6wJ01LHY/exec";
-
-    async function enviarRsvp(resposta) {
-      const nomeInput = document.getElementById("rsvp-name-input");
-      const feedbackEl = document.getElementById("rsvp-feedback");
-      const botoes = document.querySelectorAll(".rsvp-choice-btn");
-      const nome = nomeInput.value.trim();
-
-      if (!nome) {
-        feedbackEl.textContent = "Por favor, digite seu nome antes de escolher Sim ou Não.";
-        nomeInput.focus();
-        return;
-      }
-
-      botoes.forEach((btn) => (btn.disabled = true));
-      feedbackEl.textContent = "Registrando resposta...";
-
-      try {
-        const dados = new URLSearchParams();
-        dados.append("nome", nome);
-        dados.append("confirmacao", resposta);
-
-        await fetch(URL_SCRIPT_RSVP, {
-          method: "POST",
-          mode: "no-cors",
-          body: dados
-        });
-
-        feedbackEl.textContent =
-          resposta === "Sim"
-            ? "Presença confirmada! Nos vemos no dia 24 de Janeiro ❤️"
-            : "Resposta registrada! Obrigada por nos avisar.";
-        nomeInput.value = "";
-      } catch (error) {
-        feedbackEl.textContent = "Não foi possível enviar agora. Tente novamente.";
-      } finally {
-        botoes.forEach((btn) => (btn.disabled = false));
-      }
-    }
-
+   
     // Seleção de presente e copiar PIX
     const giftButtons = document.querySelectorAll(".gift-item");
     const pixNote = document.getElementById("pix-selected-note");
