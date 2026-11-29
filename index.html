@@ -544,7 +544,7 @@
   <main class="wrapper">
     <section class="card">
       <p class="pre-title">Celebração de Casamento</p>
-      <h1 class="names">Carol &amp; Giovanna</h1>
+      <h1 class="names">Carol &nbsp;&amp;&nbsp; Giovanna</h1>
 
       <p class="phrase">
         "O amor nos uniu, e agora convidamos você para testemunhar o nosso 'Felizes para sempre'."
@@ -830,14 +830,14 @@
       feedbackEl.textContent = "Registrando resposta...";
 
       try {
+        const dados = new URLSearchParams();
+        dados.append("nome", nome);
+        dados.append("confirmacao", resposta);
+
         await fetch(URL_SCRIPT_RSVP, {
           method: "POST",
           mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            nome: nome,
-            confirmacao: resposta
-          })
+          body: dados
         });
 
         feedbackEl.textContent =
