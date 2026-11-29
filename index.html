@@ -204,6 +204,15 @@
       box-shadow: 0 10px 22px rgba(58, 49, 43, 0.12);
     }
 
+    .btn-rsvp {
+      background: var(--text-main);
+      color: #fff;
+    }
+
+    .btn-rsvp:hover {
+      background: #a55c2b;
+    }
+
     .btn-location {
       background: var(--accent-sage);
       color: #fff;
@@ -280,6 +289,84 @@
       cursor: pointer;
       display: grid;
       place-items: center;
+    }
+
+    /* RSVP */
+    .rsvp-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .rsvp-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .rsvp-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: #fff;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      margin-bottom: 14px;
+    }
+
+    .rsvp-input:focus {
+      outline: none;
+      border-color: var(--accent-terracotta);
+    }
+
+    .rsvp-choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .rsvp-choice-btn {
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: none;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .rsvp-choice-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .rsvp-choice-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .rsvp-yes {
+      background: var(--accent-sage);
+      color: #fff;
+    }
+
+    .rsvp-no {
+      background: var(--accent-terracotta);
+      color: #fff;
+    }
+
+    .rsvp-feedback {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--accent-sage-dark);
+      min-height: 22px;
+      text-align: center;
     }
 
     .address-card {
@@ -457,7 +544,7 @@
   <main class="wrapper">
     <section class="card">
       <p class="pre-title">Celebração de Casamento</p>
-      <h1 class="names">Carol &nbsp;&amp;&nbsp; Giovanna</h1>
+      <h1 class="names">Carol &amp; Giovanna</h1>
 
       <p class="phrase">
         "O amor nos uniu, e agora convidamos você para testemunhar o nosso 'Felizes para sempre'."
@@ -497,6 +584,9 @@
       </div>
 
       <div class="main-buttons">
+        <button id="open-rsvp" class="btn btn-rsvp" type="button">
+          ✅ Confirmar Presença
+        </button>
         <button id="open-location" class="btn btn-location" type="button">
           📍 Localização
         </button>
@@ -506,6 +596,34 @@
       </div>
     </section>
   </main>
+
+  <!-- Modal Confirmar Presença -->
+  <div id="rsvp-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rsvp-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="rsvp-title" class="modal-title">Confirmar Presença</h2>
+        <button class="close-btn" data-close="rsvp-modal" type="button" aria-label="Fechar">✕</button>
+      </div>
+
+      <div class="rsvp-box">
+        <label for="rsvp-name-input" class="rsvp-label">Seu nome completo</label>
+        <input
+          id="rsvp-name-input"
+          class="rsvp-input"
+          type="text"
+          placeholder="Digite seu nome"
+          required
+        />
+
+        <div class="rsvp-choices">
+          <button type="button" class="rsvp-choice-btn rsvp-yes" onclick="enviarRsvp('Sim')">Sim</button>
+          <button type="button" class="rsvp-choice-btn rsvp-no" onclick="enviarRsvp('Não')">Não</button>
+        </div>
+
+        <div id="rsvp-feedback" class="rsvp-feedback"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal Localização -->
   <div id="location-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="loc-title">
@@ -676,6 +794,10 @@
     const openModal = (id) => document.getElementById(id).classList.add("open");
     const closeModal = (id) => document.getElementById(id).classList.remove("open");
 
+    document.getElementById("open-rsvp").addEventListener("click", () => {
+      document.getElementById("rsvp-feedback").textContent = "";
+      openModal("rsvp-modal");
+    });
     document.getElementById("open-location").addEventListener("click", () => openModal("location-modal"));
     document.getElementById("open-gifts").addEventListener("click", () => openModal("gifts-modal"));
 
@@ -688,6 +810,47 @@
         if (e.target === backdrop) backdrop.classList.remove("open");
       });
     });
+
+    // Envio de confirmação de presença (Sim / Não)
+    const URL_SCRIPT_RSVP = "https://script.google.com/macros/s/AKfycbzF3lU4YMr6SnT4HRqFdExdzJ-KZB7TA-RxEMjfB8FzGAlejyHDKuWWKZ6wJ01LfY/exec";
+
+    async function enviarRsvp(resposta) {
+      const nomeInput = document.getElementById("rsvp-name-input");
+      const feedbackEl = document.getElementById("rsvp-feedback");
+      const botoes = document.querySelectorAll(".rsvp-choice-btn");
+      const nome = nomeInput.value.trim();
+
+      if (!nome) {
+        feedbackEl.textContent = "Por favor, digite seu nome antes de escolher Sim ou Não.";
+        nomeInput.focus();
+        return;
+      }
+
+      botoes.forEach((btn) => (btn.disabled = true));
+      feedbackEl.textContent = "Registrando resposta...";
+
+      try {
+        await fetch(URL_SCRIPT_RSVP, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            nome: nome,
+            confirmacao: resposta
+          })
+        });
+
+        feedbackEl.textContent =
+          resposta === "Sim"
+            ? "Presença confirmada! Nos vemos no dia 24 de Janeiro ❤️"
+            : "Resposta registrada! Obrigada por nos avisar.";
+        nomeInput.value = "";
+      } catch (error) {
+        feedbackEl.textContent = "Não foi possível enviar agora. Tente novamente.";
+      } finally {
+        botoes.forEach((btn) => (btn.disabled = false));
+      }
+    }
 
     // Seleção de presente e copiar PIX
     const giftButtons = document.querySelectorAll(".gift-item");
