@@ -204,15 +204,6 @@
       box-shadow: 0 10px 22px rgba(58, 49, 43, 0.12);
     }
 
-    .btn-rsvp {
-      background: var(--text-main);
-      color: #fff;
-    }
-
-    .btn-rsvp:hover {
-      background: #a55c2b;
-    }
-
     .btn-location {
       background: var(--accent-sage);
       color: #fff;
@@ -290,9 +281,6 @@
       display: grid;
       place-items: center;
     }
-
-   
-  
 
     .address-card {
       background: var(--bg-soft);
@@ -508,7 +496,7 @@
         </div>
       </div>
 
-      
+      <div class="main-buttons">
         <button id="open-location" class="btn btn-location" type="button">
           📍 Localização
         </button>
@@ -518,7 +506,6 @@
       </div>
     </section>
   </main>
-  
 
   <!-- Modal Localização -->
   <div id="location-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="loc-title">
@@ -527,6 +514,8 @@
         <h2 id="loc-title" class="modal-title">Localização</h2>
         <button class="close-btn" data-close="location-modal" type="button" aria-label="Fechar">✕</button>
       </div>
+
+      
 
       <div class="address-card">
         <strong>Endereço:</strong><br />
@@ -689,10 +678,6 @@
     const openModal = (id) => document.getElementById(id).classList.add("open");
     const closeModal = (id) => document.getElementById(id).classList.remove("open");
 
-    document.getElementById("open-rsvp").addEventListener("click", () => {
-      document.getElementById("rsvp-feedback").textContent = "";
-      openModal("rsvp-modal");
-    });
     document.getElementById("open-location").addEventListener("click", () => openModal("location-modal"));
     document.getElementById("open-gifts").addEventListener("click", () => openModal("gifts-modal"));
 
@@ -706,7 +691,6 @@
       });
     });
 
-   
     // Seleção de presente e copiar PIX
     const giftButtons = document.querySelectorAll(".gift-item");
     const pixNote = document.getElementById("pix-selected-note");
